@@ -24,9 +24,9 @@ export const LoginPage = () => {
         setError('Email ya registrado');
       }
     } else {
-      const success = await login(email, password);
-      if (success) {
-        navigate('/');
+      const loggedUser = await login(email, password);
+      if (loggedUser) {
+        navigate(loggedUser.role === 'admin' ? '/admin' : '/');
       } else {
         setError('Email o contraseña incorrectos');
       }

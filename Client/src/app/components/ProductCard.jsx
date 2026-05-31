@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Check } from 'lucide-react';
+import { ShoppingCart, Check, Ban } from 'lucide-react';
 import { categoryLabels } from '../data/mockData';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -22,7 +22,11 @@ export const ProductCard = ({ product, onLoginRequired }) => {
   const { addToCart } = useCart();
   const { isAuthenticated } = useAuth();
 
+  const outOfStock = !product.inStock;
+
   const handleAddToCart = () => {
+    if (outOfStock) return;
+
     if (!isAuthenticated) {
       onLoginRequired();
       return;
@@ -48,7 +52,7 @@ export const ProductCard = ({ product, onLoginRequired }) => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+    <div className={`bg-white rounded-lg shadow-md overflow-hidden transition-shadow ${outOfStock ? 'opacity-70' : 'hover:shadow-lg'}`}>
       <div className="relative aspect-square bg-gray-100">
         <img
           src={
@@ -72,6 +76,15 @@ export const ProductCard = ({ product, onLoginRequired }) => {
         <div className="absolute top-2 right-2 bg-blue-600 text-white px-2 py-1 rounded text-xs">
           {product.season}
         </div>
+
+        {/* Badge sin stock */}
+        {outOfStock && (
+          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+            <span className="bg-white text-gray-900 font-bold text-sm px-4 py-2 rounded-full shadow">
+              Sin stock
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="p-4">
@@ -84,9 +97,12 @@ export const ProductCard = ({ product, onLoginRequired }) => {
             {product.sizes.map((size) => (
               <button
                 key={size}
-                onClick={() => setSelectedSize(size)}
+                onClick={() => !outOfStock && setSelectedSize(size)}
+                disabled={outOfStock}
                 className={`px-3 py-1 rounded border transition-colors ${
-                  selectedSize === size
+                  outOfStock
+                    ? 'border-gray-200 text-gray-300 cursor-not-allowed'
+                    : selectedSize === size
                     ? 'bg-blue-600 text-white border-blue-600'
                     : 'border-gray-300 hover:border-blue-600'
                 }`}
@@ -98,18 +114,26 @@ export const ProductCard = ({ product, onLoginRequired }) => {
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-xl font-bold text-blue-600">
+          <span className={`text-xl font-bold ${outOfStock ? 'text-gray-400' : 'text-blue-600'}`}>
             ${product.price.toFixed(2)}
           </span>
           <button
             onClick={handleAddToCart}
+            disabled={outOfStock}
             className={`px-4 py-2 rounded-lg transition-all flex items-center gap-2 ${
-              added
+              outOfStock
+                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                : added
                 ? 'bg-green-600 text-white'
                 : 'bg-blue-600 text-white hover:bg-blue-700'
             }`}
           >
-            {added ? (
+            {outOfStock ? (
+              <>
+                <Ban size={18} />
+                Sin stock
+              </>
+            ) : added ? (
               <>
                 <Check size={18} />
                 Agregado

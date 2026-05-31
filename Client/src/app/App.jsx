@@ -25,14 +25,25 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+const AdminRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  if (!isAuthenticated) {
+    return <Navigate to="/ingresar" replace />;
+  }
+  if (user?.role !== 'admin') {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+};
+
 function AppContent() {
   return (
     <Routes>
-      {/* Admin Routes (no header) */}
-      <Route path="/admin" element={<AdminDashboardPage />} />
-      <Route path="/admin/productos" element={<AdminProductsPage />} />
-      <Route path="/admin/pedidos" element={<AdminOrdersPage />} />
-      <Route path="/admin/usuarios" element={<AdminUsersPage />} />
+      {/* Admin Routes (no header, requieren role admin) */}
+      <Route path="/admin" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
+      <Route path="/admin/productos" element={<AdminRoute><AdminProductsPage /></AdminRoute>} />
+      <Route path="/admin/pedidos" element={<AdminRoute><AdminOrdersPage /></AdminRoute>} />
+      <Route path="/admin/usuarios" element={<AdminRoute><AdminUsersPage /></AdminRoute>} />
 
       {/* Customer Routes (with header) */}
       <Route
